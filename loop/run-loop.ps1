@@ -25,7 +25,7 @@ $stateDir = Join-Path $root 'loop/state'
 $blockedFile = Join-Path $stateDir 'BLOCKED.md'
 $logFile = Join-Path $stateDir 'log.jsonl'
 $promptFile = Join-Path $stateDir 'prompt.md'
-$protected = Get-Content 'loop/protected.txt' | Where-Object { $_.Trim() }
+$protected = Get-Content 'loop/protected.txt' -Encoding UTF8 | Where-Object { $_.Trim() }
 if ($Agent -in 'none', 'patch') { $MaxAttempts = 1 }
 
 function Write-Step($text, $color = 'Gray') { Write-Host $text -ForegroundColor $color }
@@ -54,7 +54,7 @@ function Restore-Protected {
 
 function Invoke-Agent($attempt, $feedback) {
     $sections = @($Task, 'loop/PRINCIPLES.md', 'loop/RULES.md', 'loop/PERMISSIONS.md', 'loop/STOP.md') |
-        ForEach-Object { "<!-- $_ -->`n" + (Get-Content $_ -Raw) }
+        ForEach-Object { "<!-- $_ -->`n" + (Get-Content $_ -Raw -Encoding UTF8) }
     $prompt = @"
 You are attempt $attempt of $MaxAttempts in an automated loop. No human is watching.
 Your task, the business principles, the rules, your permissions and your stop rules are below.
@@ -120,7 +120,7 @@ for ($attempt = 1; $attempt -le $MaxAttempts; $attempt++) {
 
     if (Test-Path $blockedFile) {
         Write-Step "BLOCKED: the agent needs a human decision." Yellow
-        Get-Content $blockedFile | ForEach-Object { Write-Step "  $_" Yellow }
+        Get-Content $blockedFile -Encoding UTF8 | ForEach-Object { Write-Step "  $_" Yellow }
         Write-Log $attempt 'blocked' @() 'see loop/state/BLOCKED.md'
         exit 2
     }
