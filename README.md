@@ -4,7 +4,7 @@
 
 This is a tiny .NET checkout service with a real-world bug, and **all the structure an AI agent loop needs** to fix it safely. It's the companion repo for [The hidden scaffolding behind "we build loops"](https://blog.promptly.mt/ai-loop-scaffolding/).
 
-The loop itself is about 150 lines of script. Everything else in this repo is the part people don't mention.
+The loop itself is about 160 lines of script. Everything else in this repo is the part people don't mention.
 
 ## The bug
 
