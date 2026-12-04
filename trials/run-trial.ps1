@@ -23,9 +23,8 @@ $patch = Join-Path $dir 'fix.patch'
 $task = Join-Path $dir 'TASK.md'
 
 if (Test-Path $patch) {
-    Write-Host "Applying $Trial/fix.patch as if an agent had written it..." -ForegroundColor Cyan
-    git apply $patch
-    & "$root/loop/run-loop.ps1" -Agent none
+    Write-Host "Replaying $Trial/fix.patch as the agent's attempt..." -ForegroundColor Cyan
+    & "$root/loop/run-loop.ps1" -Agent patch -Patch $patch
     $code = $LASTEXITCODE
     git checkout -q -- .
     Write-Host "Trial finished with exit $code. Working tree restored." -ForegroundColor Cyan

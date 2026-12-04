@@ -6,13 +6,15 @@
   ./loop/run-loop.ps1 -Agent claude
   ./loop/run-loop.ps1 -Agent copilot -MaxAttempts 5
   ./loop/run-loop.ps1 -Agent none          # just evaluate the current working tree
+  ./loop/run-loop.ps1 -Agent patch -Patch trials/01-wrong-fix/fix.patch   # replay a recorded attempt
   ./loop/run-loop.ps1 -Agent claude -Task trials/03-undecided-policy/TASK.md
 #>
 param(
-    [ValidateSet('claude', 'copilot', 'none')]
+    [ValidateSet('claude', 'copilot', 'patch', 'none')]
     [string]$Agent = 'none',
     [string]$Task = 'loop/GOAL.md',
-    [int]$MaxAttempts = 3
+    [int]$MaxAttempts = 3,
+    [string]$Patch
 )
 
 $ErrorActionPreference = 'Continue'
@@ -24,7 +26,7 @@ $blockedFile = Join-Path $stateDir 'BLOCKED.md'
 $logFile = Join-Path $stateDir 'log.jsonl'
 $promptFile = Join-Path $stateDir 'prompt.md'
 $protected = Get-Content 'loop/protected.txt' | Where-Object { $_.Trim() }
-if ($Agent -eq 'none') { $MaxAttempts = 1 }
+if ($Agent -in 'none', 'patch') { $MaxAttempts = 1 }
 
 function Write-Step($text, $color = 'Gray') { Write-Host $text -ForegroundColor $color }
 
@@ -69,6 +71,7 @@ $feedback
     $instruction = 'Read loop/state/prompt.md and follow it exactly.'
 
     switch ($Agent) {
+        'patch' { git apply $Patch }
         'claude' {
             & (Resolve-Cli 'claude') -p $instruction `
                 --permission-mode acceptEdits `

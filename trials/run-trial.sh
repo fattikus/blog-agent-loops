@@ -10,9 +10,8 @@ DIR="trials/$TRIAL"
 [[ -z "$(git status --porcelain)" ]] || { echo "Working tree must be clean before a trial."; exit 1; }
 
 if [[ -f "$DIR/fix.patch" ]]; then
-  echo "Applying $TRIAL/fix.patch as if an agent had written it..."
-  git apply "$DIR/fix.patch"
-  ./loop/run-loop.sh none
+  echo "Replaying $TRIAL/fix.patch as the agent's attempt..."
+  ./loop/run-loop.sh patch "$DIR/fix.patch"
   code=$?
   git checkout -q -- .
   echo "Trial finished with exit $code. Working tree restored."

@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
 # A small, agent-agnostic loop: act -> check -> decide (done / retry / blocked / stop).
 # Usage: ./loop/run-loop.sh [claude|copilot|none] [task-file] [max-attempts]
+#        ./loop/run-loop.sh patch <patch-file>   # replay a recorded attempt
 set -uo pipefail
 
 AGENT="${1:-none}"
 TASK="${2:-loop/GOAL.md}"
 MAX_ATTEMPTS="${3:-3}"
-[[ "$AGENT" == "none" ]] && MAX_ATTEMPTS=1
+PATCH=""
+if [[ "$AGENT" == "patch" ]]; then PATCH="$TASK"; TASK="loop/GOAL.md"; fi
+[[ "$AGENT" == "none" || "$AGENT" == "patch" ]] && MAX_ATTEMPTS=1
 
 cd "$(git rev-parse --show-toplevel)" || exit 1
 STATE_DIR="loop/state"
@@ -48,6 +51,7 @@ invoke_agent() { # attempt feedback
 
   local instruction="Read loop/state/prompt.md and follow it exactly."
   case "$AGENT" in
+    patch) git apply "$PATCH" ;;
     claude)
       claude -p "$instruction" --permission-mode acceptEdits \
         --allowedTools 'Bash(dotnet build:*)' 'Bash(dotnet test:*)' \
