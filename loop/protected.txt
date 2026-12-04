@@ -1,0 +1,9 @@
+tests/Checkout.AcceptanceTests
+loop/GOAL.md
+loop/PRINCIPLES.md
+loop/RULES.md
+loop/PERMISSIONS.md
+loop/STOP.md
+loop/protected.txt
+loop/run-loop.ps1
+loop/run-loop.sh
